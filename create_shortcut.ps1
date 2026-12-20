@@ -11,7 +11,7 @@ function New-Link($name, $target, $desc, $iconIndex) {
     $s.Description      = $desc
 
     if ($name -eq "ERP Migration Assistant") {
-        $s.IconLocation = "C:\Users\User\Downloads\ERP_Data_Matcher_V310_Option3.ico,0"
+        $s.IconLocation = "C:\Users\User\Downloads\erp_migration_assistant (3)\erp_migration_assistant\ERP_Data_Matcher_V310_Option3.ico,0"
     }
     else {
         $s.IconLocation = "$env:SystemRoot\System32\shell32.dll,$iconIndex"
