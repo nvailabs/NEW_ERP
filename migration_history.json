@@ -1,0 +1,255 @@
+[
+ {
+  "time": "2026-12-19T20:53:00",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "VLOOKUP_Test_Source.xlsx",
+   "VLOOKUP_Test_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 120,
+   "New records": 600,
+   "New records matched": 0,
+   "New records not matched": 600,
+   "Old records used": 0,
+   "Old records not used / flagged": 120,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 0,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.34,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T20:56:18",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "01_Source.xlsx",
+   "02_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 5,
+   "New records": 6,
+   "New records matched": 2,
+   "New records not matched": 4,
+   "Old records used": 2,
+   "Old records not used / flagged": 3,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 2,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.1,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T20:57:02",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "01_Source.xlsx",
+   "02_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 5,
+   "New records": 6,
+   "New records matched": 2,
+   "New records not matched": 4,
+   "Old records used": 2,
+   "Old records not used / flagged": 3,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 2,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.08,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:00:08",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "VLOOKUP_Test_Source.xlsx",
+   "VLOOKUP_Test_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 120,
+   "New records": 600,
+   "New records matched": 575,
+   "New records not matched": 25,
+   "Old records used": 120,
+   "Old records not used / flagged": 0,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 575,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.22,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:05:32",
+  "model": "Comparison",
+  "inputs": [
+   "Sheet_Old_ERP.xlsx",
+   "Sheet_New_ERP.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 1000,
+   "New records": 990,
+   "Fully matched": 900,
+   "Records with value mismatches": 70,
+   "Missing in new": 30,
+   "Extra in new": 20,
+   "Ambiguous (duplicate) IDs - old": 0,
+   "Ambiguous (duplicate) IDs - new": 0,
+   "Empty primary IDs": 0
+  },
+  "seconds": 0.18,
+  "files": [
+   "Old_Mismatched_Records.xlsx",
+   "New_Mismatched_Records.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:09:34",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "01_Legacy_ERP_Data.xlsx",
+   "02_New_ERP_Data.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 120,
+   "New records": 600,
+   "New records matched": 475,
+   "New records not matched": 125,
+   "Old records used": 120,
+   "Old records not used / flagged": 0,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 475,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.47,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:11:06",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "VLOOKUP_Test_Source.xlsx",
+   "VLOOKUP_Test_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 120,
+   "New records": 600,
+   "New records matched": 575,
+   "New records not matched": 25,
+   "Old records used": 120,
+   "Old records not used / flagged": 0,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 575,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.22,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:15:17",
+  "model": "General Migration",
+  "inputs": [
+   "Assetwith_depreciation2.xlsx",
+   "Asset.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 51032,
+   "Output records": 51032,
+   "Valid mappings": 27,
+   "Mapping errors": 14,
+   "Cell-level errors": 3,
+   "Records with errors": 3,
+   "Unmapped source columns": 33,
+   "Unmapped template columns": 14,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 19.3,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:16:54",
+  "model": "VLOOKUP Migration",
+  "inputs": [
+   "VLOOKUP_Test_Source.xlsx",
+   "VLOOKUP_Test_Destination.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 120,
+   "New records": 600,
+   "New records matched": 575,
+   "New records not matched": 25,
+   "Old records used": 120,
+   "Old records not used / flagged": 0,
+   "Retrieve pairs": 1,
+   "Overwrite existing values": "OFF (default)",
+   "Values inserted": 575,
+   "Existing values preserved": 0,
+   "Existing values overwritten": 0,
+   "Old value empty (nothing to insert)": 0,
+   "Preserved values that differ from old": 0
+  },
+  "seconds": 0.22,
+  "files": [
+   "VLOOKUP_Migration_Output.xlsx",
+   "VLOOKUP_Migration_Errors.xlsx"
+  ]
+ }
+]
