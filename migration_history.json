@@ -251,5 +251,55 @@
    "VLOOKUP_Migration_Output.xlsx",
    "VLOOKUP_Migration_Errors.xlsx"
   ]
+ },
+ {
+  "time": "2026-12-19T21:44:10",
+  "model": "General Migration",
+  "inputs": [
+   "General_Migration_Source.xlsx",
+   "General_Migration_Template.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 500,
+   "Output records": 500,
+   "Valid mappings": 9,
+   "Mapping errors": 0,
+   "Cell-level errors": 0,
+   "Records with errors": 0,
+   "Unmapped source columns": 1,
+   "Unmapped template columns": 0,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 0.2,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-19T21:46:36",
+  "model": "Comparison",
+  "inputs": [
+   "Sheet_Old_ERP.xlsx",
+   "Sheet_New_ERP.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 1000,
+   "New records": 990,
+   "Fully matched": 900,
+   "Records with value mismatches": 70,
+   "Missing in new": 30,
+   "Extra in new": 20,
+   "Ambiguous (duplicate) IDs - old": 0,
+   "Ambiguous (duplicate) IDs - new": 0,
+   "Empty primary IDs": 0
+  },
+  "seconds": 0.2,
+  "files": [
+   "Old_Mismatched_Records.xlsx",
+   "New_Mismatched_Records.xlsx"
+  ]
  }
 ]

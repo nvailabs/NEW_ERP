@@ -13,8 +13,9 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-from erp_migration.common import DataLoadError, Result, build_table, list_sheets, peek, read_raw
-from erp_migration.model1 import run_model1
+from erp_migration.common import (DataLoadError, Result, build_table, display_value, is_blank_value, list_sheets,
+                                  peek, read_raw)
+from erp_migration.model1 import parse_static, run_model1, validate_mapping
 from erp_migration.model2 import check_mapping_direction, run_model2, validate_selection
 from erp_migration.model3 import run_model3, validate_comparison
 from erp_migration.perf import PerfTracker, available_memory_mb, choose_strategy
@@ -168,29 +169,73 @@ def page_model1():
         st.subheader("2. ERPNext template")
         tpl, tpl_bytes = file_input("New ERPNext template", "m1_tpl")
     st.subheader("3. Column mapping")
-    mfile = st.file_uploader("Mapping file (optional: first column = old, second = new)", type=["xlsx", "csv"], key="m1_map")
+    static_mode = st.checkbox(
+        "Include static values (3-column mapping: Old Column / Static Value, New Column, Type)", value=False, key="m1_static",
+        help="Leave unticked for the normal 2-column mapping (old column -> new column). "
+             "Tick it to also fill a template column with one fixed value on every row.")
+    if static_mode:
+        st.info("**3-column mapping file**  -  column 1: old column name (type = map) or the fixed value (type = static)  |  "
+                "column 2: new template column  |  column 3: type = `map` or `static`.\n\n"
+                "Example:  `Employee ID | employee_id | map`   and   `1 | company_id | static`  "
+                "(every record gets company_id = 1).")
+    else:
+        st.caption("Normal mode: 2-column mapping file (old column, new column).")
+    mfile = st.file_uploader("Mapping file (optional)", type=["xlsx", "csv"], key="m1_map")
     if not (src and tpl):
         st.info("Upload the old data file and the template to continue.")
         return
     base = None
+    first_col = "Old Column / Static Value" if static_mode else "Old Column"
     if mfile is not None:
         try:
-            mraw = cached_table(mfile.getvalue(), mfile.name, cached_sheets(mfile.getvalue(), mfile.name)[0], 1)
-            base = mapping_from_file(mraw.df, None, None)
+            md = mfile.getvalue()
+            mraw = cached_table(md, mfile.name, cached_sheets(md, mfile.name)[0], 1)
+            if static_mode and mraw.n_cols < 3:
+                st.error("Static mode needs a mapping file with 3 columns (old column / value, new column, type). "
+                         f"This file has {mraw.n_cols}.")
+            elif static_mode:
+                base = pd.DataFrame({first_col: [display_value(v) if not is_blank_value(v) else "" for v in mraw.df.iloc[:, 0]],
+                                     "New Column": mraw.df.iloc[:, 1].astype(str),
+                                     "Type": mraw.df.iloc[:, 2].astype(str).str.strip().str.lower()})
+            else:
+                base = mapping_from_file(mraw.df, None, None)
+                if mraw.n_cols >= 3:
+                    st.info("This mapping file has 3 columns. Tick **Include static values** to use its Type column; "
+                            "otherwise only the first two columns are used and every row is treated as a normal map.")
         except (DataLoadError, ValueError) as e:
             st.error(str(e))
     if base is None:
-        lower = {c.lower().replace(" ", "").replace("_", ""): c for c in tpl.df.columns}
-        base = pd.DataFrame([(c, lower[c.lower().replace(" ", "").replace("_", "")]) for c in src.df.columns
-                             if c.lower().replace(" ", "").replace("_", "") in lower], columns=["Old Column", "New Column"])
-        st.caption("No mapping file: showing auto-suggested matches by column name. Edit freely.")
-    edited = st.data_editor(
-        base, num_rows="dynamic", use_container_width=True, key=f"m1_editor_{len(base)}",
-        column_config={"Old Column": st.column_config.SelectboxColumn(options=list(src.df.columns)),
-                       "New Column": st.column_config.SelectboxColumn(options=list(tpl.df.columns))})
+        norm = lambda c: c.lower().replace(" ", "").replace("_", "")  # noqa: E731
+        lower = {norm(c): c for c in tpl.df.columns}
+        rows = [(c, lower[norm(c)]) for c in src.df.columns if norm(c) in lower]
+        base = pd.DataFrame(rows, columns=["Old Column", "New Column"])
+        if static_mode:
+            base = base.rename(columns={"Old Column": first_col})
+            base["Type"] = "map"
+        st.caption("No mapping file: showing auto-suggested matches by column name. Edit freely"
+                   + (" - add rows with Type = static for fixed values." if static_mode else "."))
+    if static_mode:
+        cfg = {first_col: st.column_config.TextColumn(help="Old column name (map) or the fixed value (static)"),
+               "New Column": st.column_config.SelectboxColumn(options=list(tpl.df.columns)),
+               "Type": st.column_config.SelectboxColumn(options=["map", "static"])}
+    else:
+        cfg = {"Old Column": st.column_config.SelectboxColumn(options=list(src.df.columns)),
+               "New Column": st.column_config.SelectboxColumn(options=list(tpl.df.columns))}
+    edited = st.data_editor(base, num_rows="dynamic", use_container_width=True, column_config=cfg,
+                            key=f"m1_editor_{static_mode}_{len(base)}_{mfile.name if mfile else ''}")
+    if static_mode:
+        mapping = [(parse_static(r[first_col]) if str(r["Type"]).strip().lower() == "static" else r[first_col],
+                    r["New Column"], r["Type"]) for _, r in edited.iterrows()]
+    else:
+        mapping = [(r["Old Column"], r["New Column"]) for _, r in edited.iterrows()]
+    _, statics, map_errs = validate_mapping(src, tpl, mapping)
+    if map_errs:
+        st.warning(f"{len(map_errs)} mapping line(s) have problems. They will be skipped and listed in the error report:")
+        st.dataframe(pd.DataFrame(map_errs)[["Source Column", "Target Column", "Reason"]], hide_index=True)
+    if statics:
+        st.caption("Static values: " + ", ".join(f"{display_value(v)} -> {n}" for v, n in statics))
     force = advanced_options()
     if st.button("Start migration", type="primary", key="m1_go"):
-        mapping = [(r["Old Column"], r["New Column"]) for _, r in edited.iterrows()]
         tracker = perf_ui(src.n_rows, src.n_cols)
         res = run_model1(src, tpl, tpl_bytes, mapping, tempfile.mkdtemp(), tracker, force_streaming=force)
         store("m1", res, [src.name, tpl.name])

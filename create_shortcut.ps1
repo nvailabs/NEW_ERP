@@ -9,7 +9,14 @@ function New-Link($name, $target, $desc, $iconIndex) {
     $s.WorkingDirectory = $here
     $s.WindowStyle      = 1
     $s.Description      = $desc
-    $s.IconLocation     = "$env:SystemRoot\System32\shell32.dll,$iconIndex"
+
+    if ($name -eq "ERP Migration Assistant") {
+        $s.IconLocation = "C:\Users\User\Downloads\ERP_Data_Matcher_V310_Option3.ico,0"
+    }
+    else {
+        $s.IconLocation = "$env:SystemRoot\System32\shell32.dll,$iconIndex"
+    }
+
     $s.Save()
     Write-Host "Desktop shortcut created: $name"
 }
