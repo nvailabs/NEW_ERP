@@ -23,7 +23,61 @@ from erp_migration.perf import PerfTracker, available_memory_mb, choose_strategy
 HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "migration_history.json")
 PREVIEW_ROWS = 25
 
-st.set_page_config(page_title="Universal ERP Migration Assistant", page_icon="🔁", layout="wide")
+st.set_page_config(page_title="ERP Migration Assistant", layout="wide")
+
+APP_VERSION = "1.2"
+ACCENT = {"m1": "#1F5C4A", "m2": "#2D5F8B", "m3": "#8A5A12", "home": "#1F5C4A"}
+
+CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+html, body, .stApp, [data-testid="stSidebar"], button, input, textarea { font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; }
+h1, h2, h3, .page-title, .brand-name, .model-card h3 { font-family: 'Newsreader', Georgia, serif !important; letter-spacing: -0.01em; }
+h2, h3 { font-weight: 600 !important; color: #17211D; }
+.block-container { padding-top: 2.2rem; max-width: 1280px; }
+header[data-testid="stHeader"] { background: transparent; }
+section[data-testid="stSidebar"] { background: #123B31; }
+section[data-testid="stSidebar"] * { color: #E6EFEA; }
+section[data-testid="stSidebar"] hr { border-color: #2E5A4E; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label { padding: .45rem .6rem; border-radius: 6px; width: 100%; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: rgba(255,255,255,.09); }
+.brand-name { font-size: 1.5rem; line-height: 1.15; color: #FFFFFF !important; font-weight: 600; margin: .2rem 0 .15rem; }
+.brand-sub { font-size: .82rem; color: #A9C4B9 !important; margin-bottom: .6rem; }
+.side-foot { font-size: .75rem; color: #86A89B !important; margin-top: 1.2rem; }
+.page-head { border-left: 5px solid var(--accent); padding: .1rem 0 .1rem 1rem; margin-bottom: 1.1rem; }
+.page-title { font-size: 2.1rem; font-weight: 600; color: #17211D; margin: 0; line-height: 1.15; }
+.page-blurb { color: #4A5A53; margin: .3rem 0 0; max-width: 72ch; }
+.step { display: flex; align-items: center; gap: .6rem; margin: 1.5rem 0 .35rem; font-weight: 600; font-size: 1.08rem; color: #17211D; }
+.step .n { display: inline-flex; align-items: center; justify-content: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: var(--accent); color: #FFFFFF; font-size: .85rem; }
+.step .hint { font-weight: 400; font-size: .88rem; color: #5B6B64; }
+.model-card { background: #FFFFFF; border: 1px solid #D5DED9; border-left: 5px solid var(--c); border-radius: 6px; padding: 1rem 1.15rem 1.05rem; height: 100%; }
+.model-card h3 { margin: 0 0 .35rem; font-size: 1.3rem; }
+.model-card p { margin: .3rem 0; font-size: .92rem; color: #33433C; }
+.model-card .k { font-weight: 600; color: #17211D; }
+.flow { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0 1.2rem; }
+.flow span { background: #E4ECE8; border-radius: 999px; padding: .3rem .85rem; font-size: .88rem; color: #1E2D27; }
+.flow b { color: #1F5C4A; margin-right: .3rem; }
+.promise { background: #FFFFFF; border: 1px solid #D5DED9; border-radius: 6px; padding: .8rem 1.1rem; margin-top: 1rem; font-size: .92rem; color: #33433C; }
+[data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #D5DED9; border-radius: 6px; padding: .6rem .85rem; }
+[data-testid="stMetricLabel"] p { font-size: .8rem; color: #4A5A53; }
+[data-testid="stMetricValue"] { font-size: 1.5rem; font-weight: 600; }
+.stButton > button, .stDownloadButton > button { border-radius: 6px; font-weight: 600; }
+[data-testid="stExpander"] { border: 1px solid #D5DED9; border-radius: 6px; background: #FFFFFF; }
+[data-testid="stFileUploader"] section { background: #FFFFFF; border: 1px dashed #9DB5AA; border-radius: 6px; }
+[data-testid="stDataFrame"] { border: 1px solid #D5DED9; border-radius: 6px; }
+[data-testid="stAlert"] { border-radius: 6px; }
+</style>"""
+st.markdown(CSS, unsafe_allow_html=True)
+
+
+def page_header(title: str, blurb: str, key: str):
+    st.markdown(f"<style>:root {{ --accent: {ACCENT[key]}; }}</style>"
+                f'<div class="page-head"><p class="page-title">{title}</p><p class="page-blurb">{blurb}</p></div>',
+                unsafe_allow_html=True)
+
+
+def step(n: int, text: str, hint: str = ""):
+    h = f' <span class="hint">{hint}</span>' if hint else ""
+    st.markdown(f'<div class="step"><span class="n">{n}</span><span>{text}{h}</span></div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------- caching
@@ -144,31 +198,50 @@ def advanced_options():
 
 
 # ----------------------------------------------------------------------------- pages
+def _model_card(color: str, name: str, what: str, give: str, get: str) -> str:
+    return (f'<div class="model-card" style="--c:{color}"><h3>{name}</h3><p>{what}</p>'
+            f'<p><span class="k">You provide:</span> {give}</p><p><span class="k">You get:</span> {get}</p></div>')
+
+
 def page_dashboard():
-    st.title("Universal ERP Data Migration Assistant")
-    st.write("Three independent engines sharing one high-speed performance engine. "
-             "No row/column/cell limits are imposed by this application - only the actual file-format limits "
-             "(Excel: 1,048,576 rows x 16,384 columns) and your machine's memory apply. "
-             "Outputs that exceed Excel's row limit are written as CSV instead of being truncated.")
+    page_header("ERP Migration Assistant",
+                "Move supplier, employee and transaction data from your old ERP into ERPNext, and prove it arrived correctly. "
+                "Pick a model in the sidebar to begin.", "home")
     c1, c2, c3 = st.columns(3)
-    c1.markdown("### Model 1 - General Migration\nMap old columns into the ERPNext template. Every source record, in order.")
-    c2.markdown("### Model 2 - VLOOKUP Migration\nRetrieve values from the old file into the new ERP file. Empty targets only, by default.")
-    c3.markdown("### Model 3 - Comparison\nVerify old vs new. Two mismatch files with complete original rows and reasons.")
+    c1.markdown(_model_card(ACCENT["m1"], "General Migration",
+                            "Copy old columns into the ERPNext template, or fill a column with one fixed value.",
+                            "old data, ERPNext template, optional mapping file.",
+                            "the filled template and an error report."), unsafe_allow_html=True)
+    c2.markdown(_model_card(ACCENT["m2"], "VLOOKUP Migration",
+                            "Fill empty cells in the new ERP file with values looked up from the old file.",
+                            "old file, new ERP file, optional name-mapping file.",
+                            "the updated ERP file and an error report."), unsafe_allow_html=True)
+    c3.markdown(_model_card(ACCENT["m3"], "Comparison",
+                            "Check old data against new data, record by record.",
+                            "old file, new file, the columns to compare.",
+                            "an old-side and a new-side mismatch file, each with the reason."), unsafe_allow_html=True)
+    st.markdown('<div class="flow"><span><b>1</b>Upload files</span><span><b>2</b>Choose columns</span>'
+                '<span><b>3</b>Run</span><span><b>4</b>Verify counts</span><span><b>5</b>Download</span></div>',
+                unsafe_allow_html=True)
+    st.markdown('<div class="promise">Nothing is dropped silently: every record ends up in the output or in an error report, '
+                'and downloads unlock only after the saved files are re-read and the counts match. '
+                'Row, column and cell limits come only from the Excel format (1,048,576 rows) and your computer\'s memory.</div>',
+                unsafe_allow_html=True)
     avail = available_memory_mb()
-    st.caption(f"Available memory: {avail:,.0f} MB" if avail else "Available memory: unknown (install psutil)")
-    st.caption("Large uploads: raise `server.maxUploadSize` in `.streamlit/config.toml` (preset to 5000 MB).")
+    st.caption((f"Available memory: {avail:,.0f} MB. " if avail else "") +
+               "For very large uploads, raise server.maxUploadSize in .streamlit/config.toml (set to 5000 MB).")
 
 
 def page_model1():
-    st.header("Model 1 - General Migration")
+    page_header("General Migration", "Copy old columns into the ERPNext template. Every source record is kept, in its original order.", "m1")
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("1. Old data file")
+        step(1, "Old data file")
         src, _ = file_input("Old ERP data", "m1_src")
     with c2:
-        st.subheader("2. ERPNext template")
+        step(2, "ERPNext template")
         tpl, tpl_bytes = file_input("New ERPNext template", "m1_tpl")
-    st.subheader("3. Column mapping")
+    step(3, "Column mapping", "which old column fills which template column")
     static_mode = st.checkbox(
         "Include static values (3-column mapping: Old Column / Static Value, New Column, Type)", value=False, key="m1_static",
         help="Leave unticked for the normal 2-column mapping (old column -> new column). "
@@ -234,6 +307,7 @@ def page_model1():
         st.dataframe(pd.DataFrame(map_errs)[["Source Column", "Target Column", "Reason"]], hide_index=True)
     if statics:
         st.caption("Static values: " + ", ".join(f"{display_value(v)} -> {n}" for v, n in statics))
+    step(4, "Run, verify and download")
     force = advanced_options()
     if st.button("Start migration", type="primary", key="m1_go"):
         tracker = perf_ui(src.n_rows, src.n_cols)
@@ -244,24 +318,25 @@ def page_model1():
 
 
 def page_model2():
-    st.header("Model 2 - VLOOKUP Migration")
+    page_header("VLOOKUP Migration", "Every row of the new ERP file looks up its value in the old file. A supplier on 30 rows gets the same code on all 30.", "m2")
+    step(1, "Files", "the old file holds the values, the new ERP file receives them")
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("Old file")
+        st.markdown("**Old file** (source of values)")
         old, _ = file_input("Old ERP data", "m2_old")
     with c2:
-        st.subheader("New ERP file")
+        st.markdown("**New ERP file** (to be filled)")
         new, new_bytes = file_input("New ERP file", "m2_new")
     mfile = st.file_uploader("Value-mapping file (optional, secondary matching: old value -> new value)",
                              type=["xlsx", "csv"], key="m2_map")
     if not (old and new):
         st.info("Upload both files to continue.")
         return
-    st.subheader("Matching")
+    step(2, "Matching", "the column that identifies the same record in both files")
     a, b = st.columns(2)
     key_old = a.selectbox("Old matching column", list(old.df.columns), key="m2_ko")
     key_new = b.selectbox("New matching column", list(new.df.columns), key="m2_kn")
-    st.subheader("Retrieval (old column -> new target column)")
+    step(3, "Values to copy", "old column on the left, new target column on the right")
     n_pairs = st.number_input("Number of retrieval pairs", 1, 200, 1, key="m2_np")
     retrievals = []
     for i in range(int(n_pairs)):
@@ -291,6 +366,7 @@ def page_model2():
                 st.success(f"Mapping direction OK: {chk['as_selected']} of {chk['rows']} rows connect old and new values.")
         except (DataLoadError, ValueError) as e:
             st.error(str(e))
+    step(4, "Options, run and download")
     o1, o2 = st.columns(2)
     overwrite = o1.checkbox("Overwrite existing values in the new file", value=False,
                             help="Default OFF: populated target cells are preserved; only empty ones are filled.")
@@ -309,19 +385,21 @@ def page_model2():
 
 
 def page_model3():
-    st.header("Model 3 - Comparison")
+    page_header("Comparison", "Check old data against new data. Two mismatch files list every difference with its reason.", "m3")
+    step(1, "Files")
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("Old file")
+        st.markdown("**Old file**")
         old, _ = file_input("Old data", "m3_old")
     with c2:
-        st.subheader("New file")
+        st.markdown("**New file**")
         new, _ = file_input("New ERP data", "m3_new")
     mfile = st.file_uploader("Comparison mapping file (optional: first column = old column name, second = new column name)",
                              type=["xlsx", "csv"], key="m3_map")
     if not (old and new):
         st.info("Upload both files to continue.")
         return
+    step(2, "Primary ID and columns to compare", "the ID finds the same record on both sides")
     a, b = st.columns(2)
     p_old = a.selectbox("Old primary matching column", list(old.df.columns), key="m3_po")
     p_new = b.selectbox("New primary matching column", list(new.df.columns), key="m3_pn")
@@ -351,6 +429,7 @@ def page_model3():
         st.error(e)
     for w in warns:
         st.warning(w)
+    step(3, "Run, verify and download")
     if st.button("Start comparison", type="primary", disabled=bool(errs), key="m3_go"):
         tracker = perf_ui(old.n_rows + new.n_rows, max(old.n_cols, new.n_cols))
         res = run_model3(old, new, p_old, p_new, mapping, tempfile.mkdtemp(), ic, trim, tracker)
@@ -360,7 +439,7 @@ def page_model3():
 
 
 def page_reports():
-    st.header("Reports")
+    page_header("Reports", "Results of the runs made in this session, with their verification checks and downloads.", "home")
     results = st.session_state.get("results", {})
     if not results:
         st.info("No migrations have been run in this session yet.")
@@ -371,7 +450,7 @@ def page_reports():
 
 
 def page_history():
-    st.header("Migration History")
+    page_header("Migration History", "Every run on this computer, newest first.", "home")
     if os.path.exists(HISTORY_FILE):
         hist = json.load(open(HISTORY_FILE))
         st.dataframe(pd.DataFrame(hist[::-1]).astype(str), use_container_width=True)
@@ -382,5 +461,8 @@ def page_history():
 PAGES = {"Main Dashboard": page_dashboard, "Model 1 - General Migration": page_model1,
          "Model 2 - VLOOKUP Migration": page_model2, "Model 3 - Comparison": page_model3,
          "Reports": page_reports, "Migration History": page_history}
-choice = st.sidebar.radio("Navigate", list(PAGES))
+st.sidebar.markdown('<div class="brand-name">ERP Migration<br>Assistant</div>'
+                    '<div class="brand-sub">Move data to ERPNext and prove it arrived intact.</div>', unsafe_allow_html=True)
+choice = st.sidebar.radio("Navigate", list(PAGES), label_visibility="collapsed")
+st.sidebar.markdown(f'<div class="side-foot">Version {APP_VERSION}</div>', unsafe_allow_html=True)
 PAGES[choice]()

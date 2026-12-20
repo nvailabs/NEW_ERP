@@ -4,3 +4,10 @@ maxMessageSize = 1000
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1F5C4A"
+backgroundColor = "#F5F8F6"
+secondaryBackgroundColor = "#E7EEEA"
+textColor = "#17211D"
