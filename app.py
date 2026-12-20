@@ -22,6 +22,7 @@ from erp_migration.perf import PerfTracker, available_memory_mb, choose_strategy
 
 HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "migration_history.json")
 PREVIEW_ROWS = 25
+MAX_HISTORY = 20          # only the latest runs are kept in migration_history.json
 
 st.set_page_config(page_title="ERP Migration Assistant", layout="wide")
 
@@ -219,15 +220,29 @@ def show_result(res: Result, key: str):
             st.dataframe(df.astype(str), use_container_width=True)
 
 
+def read_history() -> list:
+    """Saved run log; an unreadable or damaged file is treated as empty instead of crashing the app."""
+    if not os.path.exists(HISTORY_FILE):
+        return []
+    try:
+        with open(HISTORY_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
 def store(model_key: str, res: Result, inputs: list):
     st.session_state.setdefault("results", {})[model_key] = res
     entry = {"time": datetime.now().isoformat(timespec="seconds"), "model": res.model, "inputs": inputs,
              "verified": res.verified, "stats": {k: v for k, v in res.stats.items() if not isinstance(v, dict)},
              "seconds": res.metrics.get("Processing Time (s)"), "files": [os.path.basename(p) for p in res.files.values()]}
     try:
-        hist = json.load(open(HISTORY_FILE)) if os.path.exists(HISTORY_FILE) else []
+        hist = read_history()
         hist.append(entry)
-        json.dump(hist, open(HISTORY_FILE, "w"), indent=1, default=str)
+        hist = hist[-MAX_HISTORY:]                       # drop the oldest runs
+        with open(HISTORY_FILE, "w", encoding="utf-8") as fh:
+            json.dump(hist, fh, indent=1, default=str)
     except OSError:
         pass
 
@@ -494,9 +509,10 @@ def page_reports():
 
 
 def page_history():
-    page_header("Migration History", "Every run on this computer, newest first.", "home")
-    if os.path.exists(HISTORY_FILE):
-        hist = json.load(open(HISTORY_FILE))
+    page_header("Migration History", "The latest 20 runs on this computer, newest first.", "home")
+    hist = read_history()
+    if hist:
+        st.caption(f"Showing the latest {len(hist)} run(s). Only the last {MAX_HISTORY} are kept.")
         st.dataframe(pd.DataFrame(hist[::-1]).astype(str), use_container_width=True)
     else:
         st.info("No history yet.")
