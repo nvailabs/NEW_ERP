@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 
 from erp_migration.common import (DataLoadError, Result, build_table, display_value, is_blank_value, list_sheets,
-                                  peek, read_raw)
+                                  peek, read_raw, safe_filename)
 from erp_migration.model1 import parse_static, run_model1, validate_mapping
 from erp_migration.model2 import check_mapping_direction, run_model2, validate_selection
 from erp_migration.model3 import run_model3, validate_comparison
@@ -65,6 +65,18 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background
 [data-testid="stFileUploader"] section { background: #FFFFFF; border: 1px dashed #9DB5AA; border-radius: 6px; }
 [data-testid="stDataFrame"] { border: 1px solid #D5DED9; border-radius: 6px; }
 [data-testid="stAlert"] { border-radius: 6px; }
+.stDownloadButton > button { background: #1F5C4A; border: 0; }
+.stDownloadButton > button p { color: #FFFFFF; }
+.stDownloadButton > button:hover { filter: brightness(1.15); }
+[class*="st-key-dlbtn-master"] button { background: #1F5C4A !important; }
+[class*="st-key-dlbtn-old"] button { background: #8A5A12 !important; }
+[class*="st-key-dlbtn-new"] button { background: #2D5F8B !important; }
+[class*="st-key-dlbtn-err"] button { background: #A63D40 !important; }
+[class*="st-key-dlbtn"] button:disabled { background: #C9D3CE !important; }
+[class*="st-key-dlbtn"] button:disabled p { color: #6F7F77 !important; }
+[class*="st-key-dlbtn"] button:disabled:hover { filter: none; }
+.dl-legend { font-size: .82rem; color: #4A5A53; margin: .2rem 0 .6rem; }
+.dl-legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin: 0 .3rem 0 .8rem; vertical-align: -1px; }
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -145,6 +157,20 @@ def perf_ui(total_records: int, total_columns: int):
     return PerfTracker(total_records, total_columns, callback=render, min_interval=0.25)
 
 
+def _role(label: str) -> str:
+    """Colour role of a download button: errors red, old amber, new blue, everything else green."""
+    low = label.lower()
+    if "error" in low:
+        return "err"
+    if "master" in low:
+        return "master"
+    if low.startswith("old"):
+        return "old"
+    if low.startswith("new"):
+        return "new"
+    return "master"
+
+
 def show_result(res: Result, key: str):
     """Statistics, verification checks and downloads (enabled only once everything verified)."""
     st.subheader("Summary")
@@ -165,11 +191,25 @@ def show_result(res: Result, key: str):
     if not res.verified:
         st.error("Downloads are disabled because at least one verification check failed. "
                  "Nothing was silently dropped - review the checks above.")
+    st.caption("Each file has a default name. Type a different name if you want - the extension is added for you.")
     cols = st.columns(len(res.files))
+    chosen = {}
     for col, (label, path) in zip(cols, res.files.items()):
-        with open(path, "rb") as fh:
-            col.download_button(f"Download {os.path.basename(path)}", fh.read(), file_name=os.path.basename(path),
-                                disabled=not res.verified, key=f"dl_{key}_{label}", use_container_width=True)
+        stem, ext = os.path.splitext(os.path.basename(path))
+        with col:
+            typed = st.text_input(f"{label} - file name", value=stem, key=f"fn_{key}_{id(res)}_{label}")
+            chosen[label] = safe_filename(typed, stem) + ext
+            if chosen[label] != typed + ext:
+                st.caption(f"Will be saved as: {chosen[label]}")
+    clash = len({n.lower() for n in chosen.values()}) < len(chosen)
+    if clash:
+        st.error("The files need different names. Change one of them to enable the downloads.")
+    for col, (label, path) in zip(cols, res.files.items()):
+        with col, open(path, "rb") as fh:
+            st.download_button(f"Download {chosen[label]}", fh.read(), file_name=chosen[label],
+                               disabled=(not res.verified) or clash,
+                               key=f"dlbtn-{_role(label)}-{key}-{id(res)}-{label.replace(' ', '')}",
+                               use_container_width=True)
     for name, df in res.preview.items():
         with st.expander(name):
             st.dataframe(df.astype(str), use_container_width=True)

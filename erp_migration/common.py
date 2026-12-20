@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from typing import Any, Optional
@@ -263,3 +264,20 @@ class Result:
 
     def check(self, desc: str, ok: bool, detail: str = "") -> None:
         self.checks.append((desc, bool(ok), detail))
+
+
+# --------------------------------------------------------------------------- file names
+_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+
+
+def safe_filename(name: str, default: str) -> str:
+    """User-typed file name (without extension) -> a name that is valid on Windows/macOS/Linux.
+    A typed .xlsx/.csv extension is dropped (the real extension is added by the caller)."""
+    n = (name or "").strip()
+    for ext in (".xlsx", ".xlsm", ".csv"):
+        if n.lower().endswith(ext):
+            n = n[: -len(ext)]
+    n = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", n).strip(" .")
+    if n.upper() in _RESERVED:
+        n += "_file"
+    return n[:120] or default

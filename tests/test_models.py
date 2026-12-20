@@ -32,6 +32,28 @@ def test_model1():
     print("model1 ok", r.stats)
 
 
+def test_model1_static():
+    old, _ = tab(pd.DataFrame({"ID": [101, 102, 103], "Name": ["Arun", "Kumar", "Ravi"]}), "old.xlsx")
+    tpl, tb = tab(pd.DataFrame(columns=["employee_id", "employee_name", "company_id", "status", "code"]), "tpl.xlsx")
+    from erp_migration.model1 import parse_static
+    assert parse_static("1") == 1 and parse_static("00123") == "00123" and parse_static("2.5") == 2.5 and parse_static("Active") == "Active"
+    mp = [("ID", "employee_id", "map"), ("Name", "employee_name", "MAP"), (parse_static("1"), "company_id", "static"),
+          ("Active", "status", "static"), ("00123", "code", "static"),
+          ("X", "company_id", "static"),            # target already filled
+          ("Nope", "employee_name", "map"),         # duplicate target
+          ("ID", "ghost", "map"),                   # unknown target
+          ("ID", "code", "weird")]                  # bad type
+    r = run_model1(old, tpl, tb, mp, tempfile.mkdtemp())
+    assert r.verified, r.checks
+    out = pd.read_excel(r.files["ERPNext Migration Output"], dtype=object)
+    assert out["company_id"].tolist() == [1, 1, 1] and out["status"].tolist() == ["Active"] * 3
+    assert out["code"].tolist() == ["00123"] * 3 and out["employee_id"].tolist() == [101, 102, 103]
+    err = pd.read_excel(r.files["ERPNext Migration Errors"], dtype=object)
+    assert len(err) == 4, err
+    assert r.stats["Static-value columns"] == 3 and r.stats["Mapped columns"] == 2, r.stats
+    print("model1 static ok")
+
+
 def test_model2():
     old, _ = tab(pd.DataFrame({"Employee ID": [1, 2, 3, 4, 4, 5], "Company Name": ["ABC Technologies", "XYZ", "Q", "D1", "D2", "NoMatch"]}), "old.xlsx")
     new, nb = tab(pd.DataFrame({"employee_id": [1, 2, 3, 4, 9], "company": [None, "Keep Me", None, None, None]}), "new.xlsx")
@@ -89,6 +111,48 @@ def test_model3():
     print("model3 ok", r.stats)
 
 
+def test_safe_filename():
+    from erp_migration.common import safe_filename as f
+    assert f("My Output.xlsx", "d") == "My Output" and f("  ", "d") == "d" and f("a/b:c*?", "d") == "a_b_c__"
+    assert f("CON", "d") == "CON_file" and f("report.", "d") == "report" and f("Q1.CSV", "d") == "Q1"
+    print("filenames ok")
+
+
+def test_model3_sheets_and_master():
+    old, _ = tab(pd.DataFrame({"ID": [1, 2, 3, 4, 7, 7], "Name": ["A", "B", "C", "D", "G", "H"],
+                               "Dept": ["x", "y", "z", "w", "v", "u"], "Amount": [100, 200, 300, 400, 1, 2]}), "old.xlsx")
+    new, _ = tab(pd.DataFrame({"pid": [1, 2, 3, 5, 7], "pname": ["A", "B", "C", "E", "G"],
+                               "dept": ["x", None, "q", "r", "v"], "amt": [100, 200, 999, 5, 1]}), "new.xlsx")
+    mp = [("ID", "pid"), ("Name", "pname"), ("Dept", "dept"), ("Amount", "amt")]
+    r = run_model3(old, new, "ID", "pid", mp, tempfile.mkdtemp())
+    assert r.verified, r.checks
+    of, nf, mf = r.files["Old Mismatched Records"], r.files["New Mismatched Records"], r.files["Master Comparison Report"]
+    sh = lambda path, s: pd.read_excel(path, sheet_name=s, dtype=object)  # noqa: E731
+    assert list(pd.ExcelFile(of).sheet_names) == ["Overall Mismatch", "Missing in New", "Missing Values in New", "Value Mismatch", "Ambiguous IDs"]
+    assert list(pd.ExcelFile(nf).sheet_names)[1] == "Extra in New"
+    assert sh(of, "Overall Mismatch")["ID"].tolist() == [2, 3, 4, 7, 7]
+    assert sh(of, "Missing in New")["ID"].tolist() == [4]
+    mv = sh(of, "Missing Values in New")
+    assert mv["ID"].tolist() == [2] and mv["Reason"][0] == "Dept missing in new: Old value = y", mv
+    vm = sh(of, "Value Mismatch")
+    assert vm["ID"].tolist() == [3] and vm["Reason"][0] == "Dept mismatch: New value = q; Amount mismatch: New value = 999", vm
+    assert sh(of, "Ambiguous IDs")["ID"].tolist() == [7, 7]
+    assert sh(nf, "Extra in New")["pid"].tolist() == [5] and sh(nf, "Ambiguous IDs")["pid"].tolist() == [7]
+    mm = sh(mf, "Master Comparison")
+    assert list(mm.columns)[:8] == ["Old ID", "New pid", "Old Name", "New pname", "Old Dept", "New dept", "Old Amount", "New amt"], list(mm.columns)
+    assert len(mm) == 6 + 2 and mm["Result"].tolist()[:4] == ["Fully Matched", "Mismatch", "Mismatch", "Missing in New"]
+    assert mm["New pid"][2] == 3 and mm["New amt"][2] == 999 and mm["Old Amount"][2] == 300
+    assert list(pd.ExcelFile(mf).sheet_names) == ["Summary", "Master Comparison", "Matched Master", "Mismatch Master",
+                                                  "Missing in New", "Extra in New", "Missing Values in New", "Ambiguous IDs"]
+    assert sh(mf, "Matched Master")["Old ID"].tolist() == [1]
+    assert sh(mf, "Mismatch Master")["Old ID"].tolist() == [2, 3]
+    assert sh(mf, "Missing in New")["Old ID"].tolist() == [4] and sh(mf, "Extra in New")["New pid"].tolist() == [5]
+    mvm = sh(mf, "Missing Values in New")
+    assert mvm["Old ID"].tolist() == [2] and mvm["Reason"][0] == "Dept missing in new: Old value = y"
+    assert len(sh(mf, "Ambiguous IDs")) == 3
+    print("model3 sheets+master ok")
+
+
 def test_header_detection_and_preamble():
     t, _ = tab(pd.DataFrame({"a": [1, 2], "b": ["x", "y"], "c": ["p", "q"]}), "t.xlsx", preamble=3)
     assert t.header_row == 4 and t.n_rows == 2, (t.header_row, t.n_rows)
@@ -96,4 +160,4 @@ def test_header_detection_and_preamble():
 
 
 if __name__ == "__main__":
-    test_header_detection_and_preamble(); test_model1(); test_model2(); test_model2_one_to_many_with_mapping(); test_model3(); print("ALL PASSED")
+    test_header_detection_and_preamble(); test_safe_filename(); test_model1(); test_model1_static(); test_model2(); test_model2_one_to_many_with_mapping(); test_model3(); test_model3_sheets_and_master(); print("ALL PASSED")
