@@ -184,13 +184,13 @@ def show_result(res: Result, key: str):
             st.dataframe(pd.DataFrame({"Column pair": list(v), "Mismatches": list(v.values())}), hide_index=True)
     for w in res.warnings:
         st.warning(w)
-    st.subheader("Verification")
-    for desc, ok, detail in res.checks:
-        (st.success if ok else st.error)(f"{'PASS' if ok else 'FAIL'} - {desc}  ({detail})")
     st.subheader("Downloads")
-    if not res.verified:
-        st.error("Downloads are disabled because at least one verification check failed. "
-                 "Nothing was silently dropped - review the checks above.")
+    n_ok = sum(1 for _, ok, _ in res.checks if ok)
+    if res.verified:
+        st.success(f"Verified: all {len(res.checks)} checks passed. Details are below the download buttons.")
+    else:
+        st.error(f"Downloads are disabled: {len(res.checks) - n_ok} of {len(res.checks)} verification checks failed. "
+                 "Nothing was silently dropped - see the verification details below the download buttons.")
     st.caption("Each file has a default name. Type a different name if you want - the extension is added for you.")
     cols = st.columns(len(res.files))
     chosen = {}
@@ -210,6 +210,10 @@ def show_result(res: Result, key: str):
                                disabled=(not res.verified) or clash,
                                key=f"dlbtn-{_role(label)}-{key}-{id(res)}-{label.replace(' ', '')}",
                                use_container_width=True)
+    n_ok = sum(1 for _, ok, _ in res.checks if ok)
+    with st.expander(f"Verification details ({n_ok} of {len(res.checks)} checks passed)", expanded=not res.verified):
+        for desc, ok, detail in res.checks:
+            (st.success if ok else st.error)(f"{'PASS' if ok else 'FAIL'} - {desc}  ({detail})")
     for name, df in res.preview.items():
         with st.expander(name):
             st.dataframe(df.astype(str), use_container_width=True)

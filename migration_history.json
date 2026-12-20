@@ -736,5 +736,89 @@
    "ERPNext_Migration_Output.xlsx",
    "ERPNext_Migration_Errors.xlsx"
   ]
+ },
+ {
+  "time": "2026-12-20T03:37:47",
+  "model": "Comparison",
+  "inputs": [
+   "01_Old.xlsx",
+   "02_New.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 6,
+   "New records": 6,
+   "Fully matched": 1,
+   "Records with value mismatches": 2,
+   "Old records with missing values in new": 0,
+   "Old records with different values": 2,
+   "Missing in new": 1,
+   "Extra in new": 2,
+   "Ambiguous (duplicate) IDs - old": 2,
+   "Ambiguous (duplicate) IDs - new": 1,
+   "Empty primary IDs": 0
+  },
+  "seconds": 0.35,
+  "files": [
+   "Old_Mismatched_Records.xlsx",
+   "New_Mismatched_Records.xlsx",
+   "Master_Comparison_Report.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T03:42:43",
+  "model": "Comparison",
+  "inputs": [
+   "01_Old.xlsx",
+   "02_New.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 6,
+   "New records": 6,
+   "Fully matched": 2,
+   "Records with value mismatches": 3,
+   "Old records with missing values in new": 0,
+   "Old records with different values": 3,
+   "Missing in new": 1,
+   "Extra in new": 1,
+   "Ambiguous (duplicate) IDs - old": 0,
+   "Ambiguous (duplicate) IDs - new": 0,
+   "Empty primary IDs": 0
+  },
+  "seconds": 0.34,
+  "files": [
+   "Old_Mismatched_Records.xlsx",
+   "New_Mismatched_Records.xlsx",
+   "Master_Comparison_Report.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T03:43:12",
+  "model": "Comparison",
+  "inputs": [
+   "01_Old.xlsx",
+   "02_New.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Old records": 6,
+   "New records": 6,
+   "Fully matched": 1,
+   "Records with value mismatches": 2,
+   "Old records with missing values in new": 0,
+   "Old records with different values": 2,
+   "Missing in new": 1,
+   "Extra in new": 2,
+   "Ambiguous (duplicate) IDs - old": 2,
+   "Ambiguous (duplicate) IDs - new": 1,
+   "Empty primary IDs": 0
+  },
+  "seconds": 0.25,
+  "files": [
+   "Old_Mismatched_Records.xlsx",
+   "New_Mismatched_Records.xlsx",
+   "Master_Comparison_Report.xlsx"
+  ]
  }
 ]
