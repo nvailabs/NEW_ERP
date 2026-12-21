@@ -1,22 +1,5 @@
 # Team Guide - ERP Migration Assistant (Windows)
 
-## A. Project owner: put the project on Git (one time)
-Create an empty repository on GitHub / GitLab / Azure DevOps (no README), then in this folder:
-
-    git init
-    git add .
-    git commit -m "Initial version"
-    git branch -M main
-    git remote add origin <YOUR-REPO-URL>
-    git push -u origin main
-
-## B. Project owner: publish a change (every time you improve the app)
-    git add .
-    git commit -m "Short description of what changed"
-    git push
-
-Test first: `venv\Scripts\python tests\test_models.py` must print ALL PASSED.
-Team members then just run **update.bat** - nothing else.
 
 ## C. Team member: first-time setup
 1. Install Python 3.10+ (python.org, tick "Add Python to PATH") and Git (git-scm.com).
