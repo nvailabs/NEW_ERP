@@ -42,7 +42,7 @@ pip --version
 Open Command Prompt in the folder where you want the app and run:
 
 ```
-git clone <YOUR-REPO-URL>
+git clone <https://github.com/nvailabs/NEW_ERP.git>
 cd erp_migration_assistant
 ```
 
