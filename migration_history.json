@@ -1,111 +1,5 @@
 [
  {
-  "time": "2026-12-19T23:24:19",
-  "model": "Comparison",
-  "inputs": [
-   "Sheet_Old_ERP.xlsx",
-   "Sheet_New_ERP.xlsx"
-  ],
-  "verified": true,
-  "stats": {
-   "Old records": 1000,
-   "New records": 990,
-   "Fully matched": 900,
-   "Records with value mismatches": 70,
-   "Missing in new": 30,
-   "Extra in new": 20,
-   "Ambiguous (duplicate) IDs - old": 0,
-   "Ambiguous (duplicate) IDs - new": 0,
-   "Empty primary IDs": 0
-  },
-  "seconds": 0.19,
-  "files": [
-   "Old_Mismatched_Records.xlsx",
-   "New_Mismatched_Records.xlsx"
-  ]
- },
- {
-  "time": "2026-12-19T23:39:16",
-  "model": "General Migration",
-  "inputs": [
-   "Assetwith_depreciation2.xlsx",
-   "Asset.xlsx"
-  ],
-  "verified": true,
-  "stats": {
-   "Source records": 51032,
-   "Output records": 51032,
-   "Mapped columns": 27,
-   "Static-value columns": 0,
-   "Mapping errors": 14,
-   "Cell-level errors": 3,
-   "Records with errors": 3,
-   "Unmapped source columns": 33,
-   "Unmapped template columns": 14,
-   "Write mode": "template-preserving"
-  },
-  "seconds": 19.19,
-  "files": [
-   "ERPNext_Migration_Output.xlsx",
-   "ERPNext_Migration_Errors.xlsx"
-  ]
- },
- {
-  "time": "2026-12-19T23:48:24",
-  "model": "General Migration",
-  "inputs": [
-   "Assetwith_depreciation2.xlsx",
-   "Asset.xlsx"
-  ],
-  "verified": true,
-  "stats": {
-   "Source records": 51032,
-   "Output records": 51032,
-   "Mapped columns": 27,
-   "Static-value columns": 0,
-   "Mapping errors": 14,
-   "Cell-level errors": 3,
-   "Records with errors": 3,
-   "Unmapped source columns": 33,
-   "Unmapped template columns": 14,
-   "Write mode": "template-preserving"
-  },
-  "seconds": 19.04,
-  "files": [
-   "ERPNext_Migration_Output.xlsx",
-   "ERPNext_Migration_Errors.xlsx"
-  ]
- },
- {
-  "time": "2026-12-20T02:11:56",
-  "model": "VLOOKUP Migration",
-  "inputs": [
-   "Spare_Parts_ERP_ePromise_Comparison.xlsx",
-   "33_Spare Parts Master.xlsx"
-  ],
-  "verified": true,
-  "stats": {
-   "Old records": 16220,
-   "New records": 42279,
-   "New records matched": 16220,
-   "New records not matched": 26059,
-   "Old records used": 16220,
-   "Old records not used / flagged": 0,
-   "Retrieve pairs": 1,
-   "Overwrite existing values": "OFF (default)",
-   "Values inserted": 16220,
-   "Existing values preserved": 0,
-   "Existing values overwritten": 0,
-   "Old value empty (nothing to insert)": 0,
-   "Preserved values that differ from old": 0
-  },
-  "seconds": 19.74,
-  "files": [
-   "VLOOKUP_Migration_Output.xlsx",
-   "VLOOKUP_Migration_Errors.xlsx"
-  ]
- },
- {
   "time": "2026-12-20T02:18:28",
   "model": "VLOOKUP Migration",
   "inputs": [
@@ -541,6 +435,110 @@
    "Old_Mismatched_Records.xlsx",
    "New_Mismatched_Records.xlsx",
    "Master_Comparison_Report.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T20:14:55",
+  "model": "General Migration",
+  "inputs": [
+   "General_Migration_Source.xlsx",
+   "General_Migration_Template.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 500,
+   "Output records": 500,
+   "Mapped columns": 9,
+   "Static-value columns": 1,
+   "Mapping errors": 0,
+   "Cell-level errors": 0,
+   "Records with errors": 0,
+   "Unmapped source columns": 1,
+   "Unmapped template columns": 0,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 0.24,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T20:22:56",
+  "model": "General Migration",
+  "inputs": [
+   "General_Migration_Source.xlsx",
+   "General_Migration_Template.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 500,
+   "Output records": 500,
+   "Mapped columns": 9,
+   "Static-value columns": 1,
+   "Mapping errors": 0,
+   "Cell-level errors": 0,
+   "Records with errors": 0,
+   "Unmapped source columns": 1,
+   "Unmapped template columns": 0,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 0.22,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T20:27:53",
+  "model": "General Migration",
+  "inputs": [
+   "General_Migration_Source.xlsx",
+   "General_Migration_Template.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 500,
+   "Output records": 500,
+   "Mapped columns": 9,
+   "Static-value columns": 1,
+   "Mapping errors": 0,
+   "Cell-level errors": 0,
+   "Records with errors": 0,
+   "Unmapped source columns": 1,
+   "Unmapped template columns": 0,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 0.23,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
+  ]
+ },
+ {
+  "time": "2026-12-20T20:46:31",
+  "model": "General Migration",
+  "inputs": [
+   "Assetwith_depreciation2.xlsx",
+   "Asset.xlsx"
+  ],
+  "verified": true,
+  "stats": {
+   "Source records": 51032,
+   "Output records": 51032,
+   "Mapped columns": 27,
+   "Static-value columns": 0,
+   "Mapping errors": 14,
+   "Cell-level errors": 3,
+   "Records with errors": 3,
+   "Unmapped source columns": 33,
+   "Unmapped template columns": 14,
+   "Write mode": "template-preserving"
+  },
+  "seconds": 19.49,
+  "files": [
+   "ERPNext_Migration_Output.xlsx",
+   "ERPNext_Migration_Errors.xlsx"
   ]
  }
 ]
