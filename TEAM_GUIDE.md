@@ -22,7 +22,7 @@ Team members then just run **update.bat** - nothing else.
 1. Install Python 3.10+ (python.org, tick "Add Python to PATH") and Git (git-scm.com).
 2. Open Command Prompt where you want the app, then:
 
-       git clone <YOUR-REPO-URL>
+       git clone https://github.com/nvailabs/NEW_ERP.git
        cd erp_migration_assistant
 
 3. Double-click **install.bat**. It creates the environment, installs packages, runs a self-test,
